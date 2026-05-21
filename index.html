@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pra-Lab Massa Jenis</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #1e3a5f;
+    }
+
+    .question {
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      font-size: 15px;
+    }
+
+    .correct {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .wrong {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    button {
+      background: #1e3a5f;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #16304d;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-box {
+      background: #eef5ff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 30px;
+    }
+
+    .score {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1e3a5f;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Pra-Lab Massa Jenis</h1>
+
+  <!-- FORM IDENTITAS -->
+  <div id="identityForm">
+    <h2>Identitas Mahasiswa</h2>
+
+    <label>Nama Mahasiswa</label>
+    <input type="text" id="nama" placeholder="Masukkan nama mahasiswa">
+
+    <label>NIM</label>
+    <input type="text" id="nim" placeholder="Masukkan NIM">
+
+    <button onclick="startQuiz()">Mulai Tes</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizSection" class="hidden">
+
+    <div class="question">
+      <h3>1. Massa Jenis</h3>
+      <p>
+        Jika kamu menambahkan 10 gram garam ke dalam 100 ml air,
+        maka massa jenis larutan yang dihasilkan pasti akan lebih besar
+        daripada massa jenis air murni, karena volume larutan dianggap tetap 100 ml
+        sementara massa zat terlarut ditambahkan.
+      </p>
+
+      <label>
+        <input type="radio" name="q1" value="BENAR"
+          onclick="checkAnswer(1, 'BENAR', this)">
+        BENAR
+      </label><br>
+
+      <label>
+        <input type="radio" name="q1" value="SALAH"
+          onclick="checkAnswer(1, 'BENAR', this)">
+        SALAH
+      </label>
+
+      <div id="feedback1" class="feedback"></div>
+    </div>
+
+
+    <div class="question">
+      <h3>2. Massa Jenis</h3>
+      <p>
+        Untuk dua larutan dengan volume air pelarut yang sama,
+        larutan yang memiliki massa jenis lebih besar dapat dipastikan
+        memiliki massa total paling besar.
+      </p>
+
+      <label>
+        <input type="radio" name="q2" value="BENAR"
+          onclick="checkAnswer(2, 'BENAR', this)">
+        BENAR
+      </label><br>
+
+      <label>
+        <input type="radio" name="q2" value="SALAH"
+          onclick="checkAnswer(2, 'BENAR', this)">
+        SALAH
+      </label>
+
+      <div id="feedback2" class="feedback"></div>
+    </div>
+
+
+    <div class="question">
+      <h3>3. Massa Jenis</h3>
+      <p>
+        Manakah daftar yang benar untuk praktikum massa jenis?
+      </p>
+
+      <label>
+        <input type="radio" name="q3" value="Pilihan 1"
+          onclick="checkAnswer(3, 'Pilihan 1', this)">
+        Pilihan 1: Gelas beaker, gelas ukur 100 cc, neraca ohaus,
+        bak plastik, gula, garam dan air.
+      </label><br><br>
+
+      <label>
+        <input type="radio" name="q3" value="Pilihan 2"
+          onclick="checkAnswer(3, 'Pilihan 1', this)">
+        Pilihan 2: Gelas ukur, neraca pegas, stopwatch,
+        benang nilon, air dan minyak.
+      </label>
+
+      <div id="feedback3" class="feedback"></div>
+    </div>
+
+    <button onclick="finishQuiz()">Selesai Tes</button>
+
+  </div>
+
+
+  <!-- HASIL -->
+  <div id="resultSection" class="hidden">
+    <h2>Hasil Tes</h2>
+
+    <div class="result-box">
+      <p class="score" id="scoreText"></p>
+
+      <h3>Analisis Personal</h3>
+      <p id="analysisText"></p>
+
+      <h3>Materi yang Perlu Dipertahankan</h3>
+      <ul id="strengthList"></ul>
+
+      <h3>Materi yang Perlu Ditingkatkan</h3>
+      <ul id="improveList"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  let studentName = "";
+  let studentNIM = "";
+
+  let answers = {};
+  let score = 0;
+
+  const feedbacks = {
+    1: "Penambahan massa zat terlarut pada volume yang relatif tetap akan meningkatkan massa jenis larutan.",
+    2: "Karena volume dikontrol tetap, maka massa total terbesar akan menghasilkan massa jenis terbesar.",
+    3: "Pilihan 1 benar karena sesuai dengan alat dan bahan praktikum massa jenis."
+  };
+
+  function startQuiz() {
+    studentName = document.getElementById('nama').value;
+    studentNIM = document.getElementById('nim').value;
+
+    if(studentName === '' || studentNIM === '') {
+      alert('Silakan isi nama dan NIM terlebih dahulu.');
+      return;
+    }
+
+    document.getElementById('identityForm').classList.add('hidden');
+    document.getElementById('quizSection').classList.remove('hidden');
+  }
+
+
+  function checkAnswer(questionNumber, correctAnswer, element) {
+
+    if(answers[questionNumber]) {
+      return;
+    }
+
+    let selected = element.value;
+    answers[questionNumber] = selected;
+
+    let radios = document.getElementsByName('q' + questionNumber);
+    radios.forEach(radio => {
+      radio.disabled = true;
+    });
+
+    let feedbackBox = document.getElementById('feedback' + questionNumber);
+
+    if(selected === correctAnswer) {
+      score++;
+      feedbackBox.classList.add('correct');
+      feedbackBox.innerHTML = "<b>Benar!</b><br>" + feedbacks[questionNumber];
+    } else {
+      feedbackBox.classList.add('wrong');
+      feedbackBox.innerHTML = "<b>Kurang Tepat.</b><br>" + feedbacks[questionNumber];
+    }
+
+    feedbackBox.style.display = 'block';
+  }
+
+
+  function finishQuiz() {
+
+    if(Object.keys(answers).length < 3) {
+      alert('Jawab semua soal terlebih dahulu.');
+      return;
+    }
+
+    document.getElementById('quizSection').classList.add('hidden');
+    document.getElementById('resultSection').classList.remove('hidden');
+
+    document.getElementById('scoreText').innerHTML =
+      `${studentName} (${studentNIM}) memperoleh skor ${score} dari 3 soal.`;
+
+    let strengthList = document.getElementById('strengthList');
+    let improveList = document.getElementById('improveList');
+
+    strengthList.innerHTML = '';
+    improveList.innerHTML = '';
+
+    for(let i = 1; i <= 3; i++) {
+
+      let li = document.createElement('li');
+
+      if(i === 1 || i === 2) {
+        li.innerText = 'Konsep hubungan massa dan massa jenis.';
+      }
+
+      if(i === 3) {
+        li.innerText = 'Pemahaman alat dan bahan praktikum massa jenis.';
+      }
+
+      let correctAnswers = {
+        1: 'BENAR',
+        2: 'BENAR',
+        3: 'Pilihan 1'
+      };
+
+      if(answers[i] === correctAnswers[i]) {
+        strengthList.appendChild(li);
+      } else {
+        improveList.appendChild(li);
+      }
+    }
+
+
+    let analysis = '';
+
+    if(score === 3) {
+      analysis = 'Mahasiswa telah memahami konsep massa jenis dengan sangat baik. Pertahankan kemampuan analisis dan pemahaman konsep praktikum.';
+    }
+    else if(score === 2) {
+      analysis = 'Mahasiswa cukup memahami konsep massa jenis, namun masih perlu meningkatkan ketelitian dalam memahami konsep praktikum dan analisis massa jenis.';
+    }
+    else {
+      analysis = 'Mahasiswa perlu meningkatkan pemahaman dasar mengenai massa jenis, hubungan massa terhadap volume, serta alat dan bahan praktikum.';
+    }
+
+    document.getElementById('analysisText').innerText = analysis;
+
+    saveToSpreadsheet();
+  }
+
+
+  function saveToSpreadsheet() {
+
+    const data = {
+      nama: studentName,
+      nim: studentNIM,
+      q1: answers[1],
+      q2: answers[2],
+      q3: answers[3],
+      skor: score,
+      waktu: new Date().toLocaleString()
+    };
+
+    fetch('MASUKKAN_URL_GOOGLE_SCRIPT_DISINI', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+    .then(response => response.text())
+    .then(result => console.log(result))
+    .catch(error => console.error(error));
+  }
+
+</script>
+
+</body>
+</html>
